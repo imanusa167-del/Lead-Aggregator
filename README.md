@@ -5,13 +5,13 @@ A resource-efficient data ingestion, lossless compression, indexing, and determi
 https://github.com/user-attachments/assets/d97b084a-268c-447a-b9e7-b9bcf7f40ab3
 
 
-Overview
+## Overview
 
 Lead Aggregator is a resource-efficient data processing and search engine designed to handle large-scale heterogeneous business datasets.
 
 The project focuses on reducing storage requirements, preserving data integrity, and providing accurate, deterministic search without relying on expensive enterprise infrastructure.
 
-Key Features
+## Key Features
 
 - Streaming data ingestion
 - Lossless data compression
@@ -23,21 +23,22 @@ Key Features
 - Backup and recovery mechanisms
 - Web-based user interface
 
-Supported Data Formats
+## Supported Data Formats
 
 CSV, TSV, XLSX, XLSM, XLS, JSON, JSONL, NDJSON, SQL, SQLite, ZIP, TAR, and GZIP.
 
-Compression Benchmark
+## Compression Benchmark
 
-Metric| Result
-Dataset records| 19,912
-Original size| 257 MB
-Optimized size| 61 MB
-Storage reduction| 76.3%
+| Metric | Result |
+|---|---:|
+| Dataset records | 19,912 |
+| Original size | 257 MB |
+| Optimized size | 61 MB |
+| Storage reduction | 76.3% |
 
 Results are based on a specific documented dataset. Actual compression performance depends on dataset characteristics.
 
-Core Design Principles
+## Core Design Principles
 
 - Resource efficiency
 - Data integrity and lossless storage
@@ -46,7 +47,7 @@ Core Design Principles
 - Independence from AI-based search accuracy
 - Reliable data processing and recovery
 
-License
+## License
 
 Lead Aggregator is released under the MIT License.
 
