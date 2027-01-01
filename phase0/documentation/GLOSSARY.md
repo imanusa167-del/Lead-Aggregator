@@ -1,0 +1,23 @@
+# Lead Aggregator glossary
+
+- **Source:** an input object or snapshot supplied for ingestion.
+- **Source digest:** content identity of the exact input bytes.
+- **Import:** one processing observation with its own immutable `import_id`.
+- **Schema fingerprint:** versioned identity of the observed fields and mapping.
+- **Field ID:** stable logical field identity; never reused.
+- **Occurrence:** one source row in one import.
+- **Canonical record:** lossless canonical representation of a row; not an entity.
+- **Entity:** an independently adjudicated real-world grouping.
+- **Physical locator:** generation-local storage position; it may change.
+- **Generation:** one complete, immutable, mutually compatible serving snapshot.
+- **Raw/display value:** source-preserved value shown or audited by a user.
+- **Normalized projection:** derived search representation, never identity.
+- **Exact:** typed equality under a versioned field profile.
+- **Token:** a profile-defined searchable text unit.
+- **Prefix:** a declared beginning-of-token or beginning-of-field match.
+- **Candidate:** a value suggested by an index; it is not yet a result.
+- **Verified result:** a candidate confirmed against the canonical payload.
+- **Golden corpus:** versioned synthetic data with authoritative expected outcomes.
+- **Oracle:** an independent brute-force evaluator used to test optimized search.
+- **Allocated bytes:** physical bytes charged to the operational storage boundary.
+- **High-water:** maximum allocated usage during an operation, including scratch.

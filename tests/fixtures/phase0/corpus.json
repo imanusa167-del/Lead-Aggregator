@@ -1,0 +1,257 @@
+{
+  "corpus_id": "lead-aggregator-phase0-micro",
+  "version": "1.0.0",
+  "synthetic_only": true,
+  "imports": [
+    {
+      "import_id": "imp-contacts",
+      "source_id": "src-contacts",
+      "source_label": "same.csv",
+      "source_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "schema_fp": "schema-contacts-v1",
+      "sequence": 1,
+      "fields": [
+        {
+          "field_id": "field-name",
+          "name": "name",
+          "role": "name",
+          "aliases": ["full_name"],
+          "exact_profile": "text",
+          "searchable_modes": ["token", "prefix"]
+        },
+        {
+          "field_id": "field-email",
+          "name": "email",
+          "role": "email",
+          "exact_profile": "email",
+          "searchable_modes": ["exact", "token"]
+        },
+        {
+          "field_id": "field-phone",
+          "name": "phone",
+          "role": "phone",
+          "exact_profile": "phone",
+          "searchable_modes": ["exact"]
+        },
+        {
+          "field_id": "field-city",
+          "name": "city",
+          "role": "city",
+          "exact_profile": "city",
+          "searchable_modes": ["exact", "token"],
+          "city_aliases": [
+            {"alias": "Москва", "canonical": "geo:ru:moscow"},
+            {"alias": "Moscow", "canonical": "geo:ru:moscow"}
+          ]
+        },
+        {
+          "field_id": "field-birth-year",
+          "name": "birth_year",
+          "role": "birth_year",
+          "exact_profile": "year",
+          "searchable_modes": ["exact"]
+        },
+        {
+          "field_id": "field-external-id",
+          "name": "external_id",
+          "role": "identifier",
+          "exact_profile": "identifier",
+          "searchable_modes": ["exact"]
+        },
+        {
+          "field_id": "field-notes",
+          "name": "notes",
+          "role": "notes",
+          "exact_profile": "text",
+          "searchable_modes": ["token", "prefix"]
+        },
+        {
+          "field_id": "field-region",
+          "name": "region",
+          "role": "text",
+          "exact_profile": "text",
+          "searchable_modes": ["token"]
+        },
+        {
+          "field_id": "field-status",
+          "name": "status",
+          "role": "text",
+          "exact_profile": "text",
+          "searchable_modes": ["token"]
+        }
+      ],
+      "records": [
+        {
+          "occurrence_id": "occ-contacts-001",
+          "canonical_record_id": "rec-contacts-001",
+          "import_id": "imp-contacts",
+          "row_ordinal": 1,
+          "fields": {
+            "name": {"presence": "value", "raw": "Тимур Васильевич"},
+            "email": {"presence": "value", "raw": "ivan@example.test"},
+            "phone": {"presence": "value", "raw": "+7 (900) 000-00-01"},
+            "city": {"presence": "value", "raw": "Москва"},
+            "birth_year": {"presence": "value", "raw": "1927"},
+            "external_id": {"presence": "value", "raw": "00127"},
+            "notes": {"presence": "value", "raw": "Café 東京 👩‍💻"},
+            "region": {"presence": "null"},
+            "status": {"presence": "empty", "raw": ""}
+          }
+        },
+        {
+          "occurrence_id": "occ-contacts-002",
+          "canonical_record_id": "rec-contacts-002",
+          "import_id": "imp-contacts",
+          "row_ordinal": 2,
+          "fields": {
+            "name": {"presence": "value", "raw": "Мария Ли"},
+            "email": {"presence": "value", "raw": "maria@example.test"},
+            "phone": {"presence": "invalid", "raw": "not-a-phone", "diagnostic": "invalid_phone"},
+            "city": {"presence": "value", "raw": "Санкт-Петербург"},
+            "birth_year": {"presence": "value", "raw": "1984"},
+            "external_id": {"presence": "literal_null", "raw": "null"},
+            "notes": {"presence": "missing"},
+            "region": {"presence": "value", "raw": "Северо-Запад"},
+            "status": {"presence": "value", "raw": "active"}
+          }
+        }
+      ]
+    },
+    {
+      "import_id": "imp-crm",
+      "source_id": "src-crm",
+      "source_label": "same.csv",
+      "source_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "schema_fp": "schema-crm-v1",
+      "sequence": 2,
+      "fields": [
+        {
+          "field_id": "field-city",
+          "name": "city",
+          "role": "city",
+          "exact_profile": "city",
+          "searchable_modes": ["exact", "token"],
+          "city_aliases": [
+            {"alias": "Москва", "canonical": "geo:ru:moscow"},
+            {"alias": "Moscow", "canonical": "geo:ru:moscow"}
+          ]
+        },
+        {
+          "field_id": "field-name",
+          "name": "name",
+          "role": "name",
+          "exact_profile": "text",
+          "searchable_modes": ["token", "prefix"]
+        },
+        {
+          "field_id": "field-email",
+          "name": "email",
+          "role": "email",
+          "exact_profile": "email",
+          "searchable_modes": ["exact", "token"]
+        },
+        {
+          "field_id": "field-birth-year",
+          "name": "birth_year",
+          "role": "birth_year",
+          "exact_profile": "year",
+          "searchable_modes": ["exact"]
+        },
+        {
+          "field_id": "field-region",
+          "name": "region",
+          "role": "text",
+          "exact_profile": "text",
+          "searchable_modes": ["token"]
+        }
+      ],
+      "records": [
+        {
+          "occurrence_id": "occ-crm-001",
+          "canonical_record_id": "rec-crm-001",
+          "import_id": "imp-crm",
+          "row_ordinal": 1,
+          "fields": {
+            "city": {"presence": "value", "raw": "Moscow"},
+            "name": {"presence": "value", "raw": "Тимур В."},
+            "email": {"presence": "value", "raw": "crm@example.test"},
+            "birth_year": {"presence": "value", "raw": "1927"},
+            "region": {"presence": "value", "raw": "Central"}
+          }
+        }
+      ]
+    },
+    {
+      "import_id": "imp-duplicate-a",
+      "source_id": "src-duplicate-a",
+      "source_label": "duplicate-a.csv",
+      "source_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "schema_fp": "schema-duplicate-v1",
+      "sequence": 3,
+      "fields": [
+        {
+          "field_id": "field-name",
+          "name": "name",
+          "role": "name",
+          "exact_profile": "text",
+          "searchable_modes": ["token", "prefix"]
+        },
+        {
+          "field_id": "field-email",
+          "name": "email",
+          "role": "email",
+          "exact_profile": "email",
+          "searchable_modes": ["exact", "token"]
+        }
+      ],
+      "records": [
+        {
+          "occurrence_id": "occ-duplicate-a",
+          "canonical_record_id": "rec-duplicate",
+          "import_id": "imp-duplicate-a",
+          "row_ordinal": 1,
+          "fields": {
+            "name": {"presence": "value", "raw": "Duplicate A"},
+            "email": {"presence": "value", "raw": "duplicate@example.test"}
+          }
+        }
+      ]
+    },
+    {
+      "import_id": "imp-duplicate-b",
+      "source_id": "src-duplicate-b",
+      "source_label": "duplicate-b.csv",
+      "source_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "schema_fp": "schema-duplicate-v1",
+      "sequence": 4,
+      "fields": [
+        {
+          "field_id": "field-name",
+          "name": "name",
+          "role": "name",
+          "exact_profile": "text",
+          "searchable_modes": ["token", "prefix"]
+        },
+        {
+          "field_id": "field-email",
+          "name": "email",
+          "role": "email",
+          "exact_profile": "email",
+          "searchable_modes": ["exact", "token"]
+        }
+      ],
+      "records": [
+        {
+          "occurrence_id": "occ-duplicate-b",
+          "canonical_record_id": "rec-duplicate",
+          "import_id": "imp-duplicate-b",
+          "row_ordinal": 1,
+          "fields": {
+            "name": {"presence": "value", "raw": "Duplicate B"},
+            "email": {"presence": "value", "raw": "duplicate@example.test"}
+          }
+        }
+      ]
+    }
+  ]
+}

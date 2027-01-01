@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Aggregator</title>
+<style>
+  :root {
+    --bg: #101418;
+    --panel: #171d24;
+    --panel-2: #1d242d;
+    --line: #2a333d;
+    --text: #e8e4da;
+    --muted: #97a0ab;
+    --accent: #e8a33d;
+    --accent-soft: rgba(232, 163, 61, .14);
+    --ok: #3fb27f;
+    --bad: #e5645c;
+    --warn: #d9b03c;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 15px/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 18px 64px; }
+  header { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: .3px; }
+  h1 b { color: var(--accent); font-weight: 700; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; background: var(--muted); }
+  .dot.ok { background: var(--ok); }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .status-line { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 7px; }
+  .settings-btn {
+    width: 36px; height: 36px; padding: 0; border-radius: 10px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 20px; line-height: 1; background: var(--panel-2);
+    border: 1px solid var(--line); color: var(--text);
+  }
+  .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .banner {
+    border: 1px solid var(--warn); background: rgba(217,176,60,.1); color: var(--text);
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 16px; font-size: 14px; display: none;
+  }
+  .banner.show { display: block; }
+  .grid { display: grid; gap: 16px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.2px; }
+  #drop {
+    border: 2px dashed var(--line); border-radius: 12px; padding: 30px 18px; text-align: center;
+    color: var(--muted); transition: border-color .15s, background .15s; cursor: pointer;
+  }
+  #drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+  #drop b { color: var(--accent); }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  .file-row {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px;
+    background: var(--panel-2); margin-top: 8px; font-family: var(--mono); font-size: 12.5px;
+  }
+  .file-row .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-row .state { color: var(--muted); }
+  .file-row.ok .state { color: var(--ok); }
+  .file-row.err .state { color: var(--bad); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+  .stat { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
+  .stat .v { font-size: 20px; font-weight: 700; }
+  .stat .k { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; }
+  td.mono { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  button {
+    background: var(--accent); color: #171310; border: 0; border-radius: 9px; padding: 9px 16px;
+    font-weight: 700; font-size: 14px; cursor: pointer;
+  }
+  button.ghost { background: transparent; border: 1px solid var(--line); color: var(--text); }
+  button.danger { background: transparent; border: 1px solid var(--bad); color: var(--bad); padding: 5px 10px; font-size: 12.5px; }
+  button:disabled { opacity: .45; cursor: default; }
+  .searchbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type=text], select {
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+    border-radius: 9px; padding: 9px 12px; font-size: 14px; outline: none;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--accent); }
+  #q { flex: 1; min-width: 220px; font-size: 15px; }
+  #fields { min-width: 180px; }
+  .result {
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 12px; margin-top: 10px; font-family: var(--mono); font-size: 12.8px;
+  }
+  .result .row { display: flex; gap: 8px; padding: 2px 0; }
+  .result .rk { color: var(--accent); min-width: 190px; flex-shrink: 0; overflow-wrap: anywhere; }
+  .result .rv { overflow-wrap: anywhere; }
+  mark.hit {
+    background: var(--accent); color: #171310; border-radius: 3px; padding: 0 1px;
+  }
+  .result .meta { color: var(--muted); font-size: 11.5px; margin-top: 6px; }
+  .badge {
+    display: inline-block; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 999px; padding: 1px 7px; margin-right: 6px; font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 11px;
+  }
+  .badge-base {
+    border-color: var(--line); color: var(--muted);
+    max-width: 260px; overflow: hidden; text-overflow: ellipsis;
+    white-space: nowrap; vertical-align: bottom;
+  }
+  .search-explain {
+    display: none; color: var(--muted); background: var(--panel-2); border-radius: 9px;
+    padding: 8px 10px; margin-top: 10px; font-size: 12px;
+  }
+  .search-explain.show { display: block; }
+  .err-box { color: var(--bad); font-family: var(--mono); font-size: 13px; margin-top: 10px; }
+  .meta-line { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+  #moreBtn { margin-top: 14px; display: none; }
+  .empty { color: var(--muted); padding: 10px 2px; font-size: 13.5px; }
+  .startup-note { color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .blocked { opacity: .55; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 20; display: none; padding: 28px 16px;
+    background: rgba(0, 0, 0, .66); overflow: auto;
+  }
+  .modal-backdrop.show { display: block; }
+  .modal {
+    max-width: 720px; margin: 0 auto; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+    box-shadow: 0 22px 80px rgba(0,0,0,.45);
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .modal-head h2 { margin: 0; font-size: 20px; }
+  .modal-close { background: transparent; border: 1px solid var(--line); color: var(--muted); padding: 5px 10px; }
+  .setting-section { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; }
+  .setting-section h3 { margin: 0 0 4px; font-size: 15px; }
+  .setting-copy { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .setting-path {
+    width: 100%; background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); border-radius: 9px; padding: 10px 12px; font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .setting-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .setting-status {
+    margin-top: 12px; padding: 10px; border-radius: 9px; background: var(--panel-2);
+    color: var(--muted); font-size: 13px; white-space: pre-wrap;
+  }
+  .setting-status.bad { color: var(--bad); }
+  .setting-status.ok { color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <button id="settingsBtn" class="settings-btn" type="button" aria-label="Открыть настройки" title="Настройки">⚙</button>
+    <h1>Lead <b>Aggregator</b></h1>
+    <span class="status-line"><span id="statusDot" class="dot"></span><span id="statusText">проверка…</span></span>
+  </header>
+
+  <div id="banner" class="banner"></div>
+
+  <div id="settingsBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle">Настройки</h2>
+        <button id="settingsClose" class="modal-close" type="button" aria-label="Закрыть настройки">×</button>
+      </div>
+      <div class="setting-section">
+        <h3>Расположение базы данных</h3>
+        <div class="setting-copy">
+          Указывается путь на компьютере, где запущен Lead Aggregator. Для пустого проекта
+          можно создать новое хранилище или подключить уже существующую проверенную базу.
+          Для проекта с данными выбирается пустая папка: база сначала копируется и проверяется,
+          а исходная папка не удаляется.
+        </div>
+        <div id="locationCurrent" class="setting-status">загружаю текущее расположение…</div>
+        <input id="locationPath" class="setting-path" type="text" placeholder="Например: D:\LeadAggregator\data">
+        <div class="setting-actions">
+          <button id="locationPick" class="ghost" type="button">Выбрать папку…</button>
+          <button id="locationValidate" class="ghost" type="button">Проверить папку</button>
+          <button id="locationApply" type="button" disabled>Перенести базу</button>
+        </div>
+        <div id="locationStatus" class="setting-status">Можно выбрать папку через окно Windows или вставить путь вручную.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Добавить базу</h2>
+      <div id="drop">
+        Перетащи файлы сюда или <b>выбери на диске</b>
+        <input id="fileInput" type="file" multiple style="display:none">
+        <div class="hint">XLSX / XLS / CSV / TSV / TXT &nbsp;·&nbsp; разделители , ; | Tab &nbsp;·&nbsp; UTF-8, UTF-16/32, CP1251 &nbsp;·&nbsp; листы Excel объединяются по заголовкам &nbsp;·&nbsp; большие файлы грузятся потоком</div>
+      </div>
+      <div id="uploadList"></div>
+    </section>
+
+    <section class="card">
+      <h2>Статистика</h2>
+      <div class="stats">
+        <div class="stat"><div class="v" id="stRecords">—</div><div class="k">записей</div></div>
+        <div class="stat"><div class="v" id="stImports">—</div><div class="k">баз загружено</div></div>
+        <div class="stat"><div class="v" id="stGens">—</div><div class="k">поколений</div></div>
+        <div class="stat"><div class="v" id="stBytes">—</div><div class="k">занято из 50 ГБ</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Мои базы</h2>
+      <table>
+        <thead><tr><th>Файл</th><th>Записей</th><th>Состояние</th><th>import_id</th><th></th></tr></thead>
+        <tbody id="importsBody"><tr><td colspan="5" class="empty">проверяю хранилище…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Поиск</h2>
+      <div class="searchbar">
+        <input id="q" type="text" placeholder="Иван Иванов, 79148934743, 05.06.1998, ИНН…" autofocus>
+        <select id="mode">
+          <option value="auto">авто</option>
+          <option value="exact">точный</option>
+          <option value="token">токены</option>
+          <option value="prefix">префикс</option>
+        </select>
+        <input id="fields" type="text" placeholder="поля (необязательно)">
+        <button id="searchBtn">Найти</button>
+      </div>
+      <div class="hint">Авто сам понимает даты, телефоны, email и идентификаторы. Для точного режима укажи поле, например: Телефон</div>
+      <div id="searchExplain" class="search-explain"></div>
+      <div id="results"></div>
+      <button id="moreBtn" class="ghost">Показать ещё</button>
+      <div class="meta-line" id="searchMeta"></div>
+    </section>
+  </div>
+</div>
+
+<script src="/static/highlight.js"></script>
+<script>
+(function () {
+  "use strict";
+  var state = {
+    cursor: null,
+    busySearch: false,
+    lastQuery: "",
+    controlReady: false,
+    searchReady: false,
+    bootstrapped: false,
+    lifecycleTimer: null,
+    locationPlan: null,
+    locationOperationId: null,
+    locationPollActive: false
+  };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fmtBytes(n) {
+    n = Number(n) || 0;
+    if (n >= 1e9) return (n / 1e9).toFixed(2) + " ГБ";
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + " МБ";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + " КБ";
+    return n + " Б";
+  }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function api(path, opts) {
+    return fetch(path, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (body) {
+        return { ok: r.ok, status: r.status, body: body };
+      });
+    });
+  }
+
+  function renderLocationStatus(body) {
+    var active = body && body.active;
+    var configured = body && body.configured;
+    var operation = body && body.operation;
+    var box = $("locationCurrent");
+    if (!active) {
+      box.className = "setting-status bad";
+      box.textContent = "Не удалось получить расположение хранилища.";
+      return;
+    }
+    var text = "Сейчас: " + active.path +
+      "\nСостояние: " + (body.status || "неизвестно") +
+      "\nИсточник настройки: " + (active.source || "неизвестен");
+    if (configured && configured.path !== active.path) {
+      text += "\nПосле перезапуска: " + configured.path;
+    }
+    if (operation && operation.message) text += "\nОперация: " + operation.message;
+    if (body.readiness_error) {
+      text += "\nОшибка проверки хранилища: " +
+        (body.readiness_error.code ? body.readiness_error.code + ": " : "") +
+        (body.readiness_error.message || "неизвестная ошибка");
+    }
+    if (body.control_error) {
+      text += "\nПроверка расположения: " +
+        (body.control_error.code ? body.control_error.code + ": " : "") +
+        (body.control_error.message || "требуется внимание");
+    }
+    box.className = "setting-status" +
+      (body.status === "failed" || body.control_error ? " bad" :
+        body.restart_required ? " ok" : "");
+    box.textContent = text;
+    $("locationApply").disabled = !!(
+      body.restart_required ||
+      body.status === "migrating" ||
+      !body.capabilities ||
+      body.active.source === "explicit" ||
+      body.active.source === "environment"
+    );
+  }
+
+  function refreshLocation() {
+    return api("/api/storage-location").then(function (r) {
+      renderLocationStatus(r.body || {});
+      if (r.body && r.body.operation && r.body.operation.id &&
+          r.body.status === "migrating" &&
+          !state.locationPollActive) {
+        state.locationOperationId = r.body.operation.id;
+        pollLocationOperation(state.locationOperationId);
+      }
+    });
+  }
+
+  function pollLocationOperation(operationId) {
+    if (!operationId) return;
+    state.locationPollActive = true;
+    api("/api/storage-location/operations/" + encodeURIComponent(operationId)).then(function (r) {
+      var b = r.body || {};
+      var operation = b.operation || {};
+      var box = $("locationStatus");
+      if (b.status === "migrating") {
+        box.className = "setting-status";
+        box.textContent = (operation.message || "Выполняю операцию") +
+          (operation.percent == null ? "" : " · " + operation.percent + "%");
+        setTimeout(function () { pollLocationOperation(operationId); }, 700);
+        return;
+      }
+      state.locationPollActive = false;
+      if (b.status === "restart_required") {
+        box.className = "setting-status ok";
+        box.textContent = operation.kind === "attach_existing"
+          ? "Готово. Существующая база проверена и подключена без копирования.\nПерезапустите приложение, чтобы открыть её."
+          : "Готово. Данные проверены и сохранены в новой папке.\nПерезапустите приложение, чтобы начать работать с новым расположением.";
+      } else {
+        var error = operation.error || b.error || {};
+        box.className = "setting-status bad";
+        box.textContent = (operation.kind === "attach_existing"
+          ? "Подключение базы не выполнено: "
+          : "Перенос не выполнен: ") +
+          (error.code ? error.code + ": " : "") + (error.message || "неизвестная ошибка");
+      }
+      refreshLocation();
+      refreshStatus();
+    }).catch(function () {
+      state.locationPollActive = false;
+      $("locationStatus").className = "setting-status bad";
+      $("locationStatus").textContent = "Не удалось получить состояние операции.";
+    });
+  }
+
+  function validateLocation() {
+    var path = $("locationPath").value.trim();
+    if (!path) {
+      $("locationStatus").className = "setting-status bad";
+      $("locationStatus").textContent = "Укажите путь назначения.";
+      return;
+    }
+    $("locationValidate").disabled = true;
+    $("locationPick").disabled = true;
+    $("locationApply").disabled = true;
+    api("/api/storage-location/validate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ destination_path: path })
+    }).then(function (r) {
+      var b = r.body || {};
+      if (r.ok && b.status === "valid") {
+        state.locationPlan = b;
+        $("locationApply").disabled = false;
+        $("locationApply").textContent =
+          b.action === "direct_select" ? "Выбрать папку" :
+          b.action === "attach_existing" ? "Подключить базу" : "Перенести базу";
+        $("locationStatus").className = "setting-status ok";
+        $("locationStatus").textContent =
+          (b.action === "direct_select"
+            ? "Проект пустой. Будет создано новое хранилище."
+            : b.action === "attach_existing"
+            ? "Найдена существующая проверенная база. Она будет подключена без копирования."
+            : "Проект содержит данные. Будет создана проверенная копия.") +
+          "\nИсходная папка останется на месте.";
+      } else {
+        state.locationPlan = null;
+        var error = b.error || {};
+        $("locationStatus").className = "setting-status bad";
+        $("locationStatus").textContent =
+          (error.code ? error.code + ": " : "") + (error.message || "путь не прошёл проверку");
+      }
+    }).catch(function () {
+      state.locationPlan = null;
+      $("locationStatus").className = "setting-status bad";
+      $("locationStatus").textContent = "Не удалось проверить папку назначения.";
+    }).finally(function () {
+      $("locationValidate").disabled = false;
+      $("locationPick").disabled = false;
+    });
+  }
+
+  function pickLocation() {
+    $("locationPick").disabled = true;
+    $("locationValidate").disabled = true;
+    $("locationApply").disabled = true;
+    $("locationStatus").className = "setting-status";
+    $("locationStatus").textContent = "Открываю окно выбора папки…";
+    api("/api/storage-location/pick", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ initial_path: $("locationPath").value.trim() })
+    }).then(function (r) {
+      var b = r.body || {};
+      if (r.ok && b.status === "selected") {
+        $("locationPath").value = b.path;
+        state.locationPlan = null;
+        $("locationApply").disabled = true;
+        $("locationStatus").className = "setting-status ok";
+        $("locationStatus").textContent = "Папка выбрана. Нажмите «Проверить папку».";
+      } else if (b.status === "cancelled") {
+        $("locationStatus").className = "setting-status";
+        $("locationStatus").textContent = "Выбор папки отменён.";
+      } else {
+        var error = b.error || {};
+        $("locationStatus").className = "setting-status bad";
+        $("locationStatus").textContent =
+          (error.code ? error.code + ": " : "") +
+          (error.message || "не удалось открыть окно выбора папки");
+      }
+    }).catch(function () {
+      $("locationStatus").className = "setting-status bad";
+      $("locationStatus").textContent = "Сервер не отвечает. Путь можно вставить вручную.";
+    }).finally(function () {
+      $("locationPick").disabled = false;
+      $("locationValidate").disabled = false;
+    });
+  }
+
+  function applyLocation() {
+    if (!state.locationPlan || !state.locationPlan.plan_id) return;
+    $("locationApply").disabled = true;
+    $("locationValidate").disabled = true;
+    api("/api/storage-location/operations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan_id: state.locationPlan.plan_id })
+    }).then(function (r) {
+      var b = r.body || {};
+      if (b.operation && b.operation.id) {
+        state.locationOperationId = b.operation.id;
+        $("locationStatus").className = "setting-status";
+        $("locationStatus").textContent = "Операция запущена.";
+        pollLocationOperation(state.locationOperationId);
+      } else {
+        var error = b.error || {};
+        $("locationStatus").className = "setting-status bad";
+        $("locationStatus").textContent =
+          (error.code ? error.code + ": " : "") + (error.message || "операция не запущена");
+        $("locationApply").disabled = false;
+      }
+    }).catch(function () {
+      $("locationApply").disabled = false;
+      $("locationStatus").className = "setting-status bad";
+      $("locationStatus").textContent = "Не удалось запустить перенос.";
+    });
+  }
+
+  function setControls(body) {
+    var startupReady = !!(body && body.startup_ready);
+    var searchReady = !!(body && body.status === "ready" && body.availability === "ready");
+    state.controlReady = startupReady;
+    state.searchReady = searchReady;
+    $("fileInput").disabled = !startupReady;
+    $("searchBtn").disabled = !searchReady || state.busySearch;
+    $("q").disabled = !searchReady;
+    $("mode").disabled = !searchReady;
+    $("fields").disabled = !searchReady;
+    $("drop").classList.toggle("blocked", !startupReady);
+  }
+
+  function applyReadiness(body) {
+    var b = body || {};
+    var progress = b.progress || {};
+    var dot = $("statusDot"), text = $("statusText"), banner = $("banner");
+    setControls(b);
+    if (b.status === "ready") {
+      dot.className = "dot ok";
+      text.textContent = "готов · записей: " + (b.row_count || 0) +
+        (b.build ? " · " + b.build : "");
+      banner.className = "banner";
+    } else if (b.status === "search_unavailable" && b.startup_ready) {
+      dot.className = "dot warn";
+      text.textContent = "готово · баз пока нет";
+      banner.textContent = "Хранилище готово. Загрузи первый файл ниже.";
+      banner.className = "banner show";
+    } else if (b.status === "starting") {
+      dot.className = "dot warn";
+      text.textContent = progress.message || "проверяю хранилище…";
+      banner.textContent = progress.message || "Проверяю целостность базы данных. Нули пока не показываю.";
+      banner.className = "banner show";
+    } else {
+      dot.className = "dot bad";
+      text.textContent = b.status || "ошибка запуска";
+      banner.textContent = "Хранилище требует проверки: " +
+        ((b.error && (b.error.message || b.error.code)) || b.status);
+      banner.className = "banner show";
+    }
+  }
+
+  function refreshStatus() {
+    return api("/api/readyz").then(function (r) {
+      var b = r.body || {};
+      applyReadiness(b);
+      if (b.startup_ready && !state.bootstrapped) {
+        state.bootstrapped = true;
+        refreshStats();
+        refreshImports();
+      }
+      return b;
+    }).catch(function () {
+      setControls({});
+      $("statusDot").className = "dot bad";
+      $("statusText").textContent = "сервер не отвечает";
+      $("banner").textContent = "Жду ответ от сервера…";
+      $("banner").className = "banner show";
+      return null;
+    });
+  }
+
+  function pollStartup() {
+    refreshStatus().then(function (body) {
+      if (!body || !body.startup_ready) {
+        state.lifecycleTimer = setTimeout(pollStartup, 700);
+      }
+    });
+  }
+
+  function refreshStats() {
+    api("/api/stats").then(function (r) {
+      var b = r.body || {};
+      if (!r.ok || b.data === null && b.status !== "search_unavailable") return;
+      $("stRecords").textContent = (b.row_count || 0).toLocaleString("ru-RU");
+      $("stImports").textContent = b.visible_imports || 0;
+      $("stGens").textContent = b.ready_generations || 0;
+      $("stBytes").textContent = fmtBytes(b.allocated_bytes);
+    });
+  }
+
+  function refreshImports() {
+    api("/api/imports").then(function (r) {
+      if (!r.ok || !Array.isArray(r.body && r.body.imports)) {
+        $("importsBody").innerHTML =
+          '<tr><td colspan="5" class="empty">хранилище ещё запускается…</td></tr>';
+        return;
+      }
+      var list = (r.body && r.body.imports) || [];
+      var body = $("importsBody");
+      var visible = list.filter(function (x) { return x.state === "READY"; });
+      if (!visible.length) {
+        body.innerHTML = '<tr><td colspan="5" class="empty">пока пусто</td></tr>';
+        return;
+      }
+      body.innerHTML = visible.map(function (x) {
+        return "<tr>" +
+          "<td>" + esc(x.source_label) + "</td>" +
+          "<td>" + (x.row_count || 0).toLocaleString("ru-RU") + "</td>" +
+          "<td>" + esc(x.state) + "</td>" +
+          '<td class="mono">' + esc(String(x.import_id).slice(0, 18)) + "…</td>" +
+          '<td><button class="danger" data-del="' + esc(x.import_id) + '">удалить</button></td>' +
+          "</tr>";
+      }).join("");
+      Array.prototype.forEach.call(body.querySelectorAll("[data-del]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-del");
+          if (!confirm("Удалить эту базу? Старые снимки без действующих баз будут очищены.")) return;
+          btn.disabled = true;
+          api("/api/imports/" + encodeURIComponent(id), { method: "DELETE" }).then(function (r2) {
+            if (!r2.ok) {
+              alert("Ошибка удаления: " + JSON.stringify(r2.body));
+            } else {
+              alert("База удалена. Записей удалено: " + ((r2.body && r2.body.deleted_count) || 0));
+            }
+            refreshImports(); refreshStats(); refreshStatus();
+          });
+        });
+      });
+    });
+  }
+
+  function addFileRow(name) {
+    var row = document.createElement("div");
+    row.className = "file-row";
+    row.innerHTML = '<span class="name">' + esc(name) + '</span><span class="state">0%</span>';
+    $("uploadList").appendChild(row);
+    return row;
+  }
+
+  function uploadOne(file) {
+    return new Promise(function (resolve) {
+      var row = addFileRow(file.name);
+      var fd = new FormData();
+      fd.append("file", file, file.name);
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "/api/upload");
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) {
+          row.querySelector(".state").textContent = Math.round(e.loaded / e.total * 100) + "%";
+        }
+      };
+      xhr.onload = function () {
+        var body = {};
+        try { body = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+        if (xhr.status === 200 && body.success) {
+          row.classList.add("ok");
+          row.querySelector(".state").textContent =
+            "готово · " + (body.records_count || 0).toLocaleString("ru-RU") + " записей";
+        } else {
+          row.classList.add("err");
+          var msg = (body.error && (body.error.message || body.error.code)) || body.error || ("HTTP " + xhr.status);
+          row.querySelector(".state").textContent = "ошибка: " + msg;
+        }
+        resolve();
+      };
+      xhr.onerror = function () {
+        row.classList.add("err");
+        row.querySelector(".state").textContent = "ошибка сети";
+        resolve();
+      };
+      xhr.send(fd);
+    });
+  }
+
+  function uploadFiles(files) {
+    var queue = Array.prototype.slice.call(files);
+    if (!queue.length) return;
+    (function next() {
+      var f = queue.shift();
+      if (!f) { refreshImports(); refreshStats(); refreshStatus(); return; }
+      uploadOne(f).then(next);
+    })();
+  }
+
+  var drop = $("drop");
+  drop.addEventListener("click", function () {
+    if (state.controlReady) $("fileInput").click();
+  });
+  drop.addEventListener("dragover", function (e) { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", function () { drop.classList.remove("over"); });
+  drop.addEventListener("drop", function (e) {
+    e.preventDefault(); drop.classList.remove("over");
+    uploadFiles(e.dataTransfer.files);
+  });
+  $("fileInput").addEventListener("change", function (e) {
+    uploadFiles(e.target.files);
+    e.target.value = "";
+  });
+
+  function renderResults(items, append) {
+    var box = $("results");
+    if (!append) box.innerHTML = "";
+    if (!items.length && !append) {
+      box.innerHTML = '<div class="empty">ничего не найдено</div>';
+      return;
+    }
+    var hlTerms = (window.LAHighlight && state.lastQuery)
+      ? window.LAHighlight.queryTerms(state.lastQuery)
+      : [];
+    var html = items.map(function (it) {
+      var rows = Object.keys(it.display_values || {}).map(function (k) {
+        var shown = window.LAHighlight
+          ? window.LAHighlight.highlightHtml(it.display_values[k], hlTerms)
+          : esc(it.display_values[k]);
+        return '<div class="row"><span class="rk">' + esc(k) + '</span><span class="rv">' +
+          shown + "</span></div>";
+      }).join("");
+      var tierNames = {
+        typed_exact: "точное типизированное",
+        text_exact: "точное совпадение",
+        explicit_prefix: "явный префикс",
+        token: "токены"
+      };
+      var tier = tierNames[it.match_tier] || it.match_tier || "совпадение";
+      var fields = (it.matched_fields || []).join(", ");
+      var reasons = (it.match_reasons || []).join(", ");
+      return '<div class="result">' + rows +
+        '<div class="meta"><span class="badge">' + esc(tier) + "</span>" +
+        (it.source_label ? '<span class="badge badge-base">база: ' + esc(it.source_label) + "</span>" : "") +
+        (fields ? "поля: " + esc(fields) + " · " : "") +
+        (reasons ? "причина: " + esc(reasons) + " · " : "") +
+        esc(it.import_id) + " · строка " + it.row_ordinal + "</div></div>";
+    }).join("");
+    box.insertAdjacentHTML("beforeend", html);
+  }
+
+  function renderExplain(evidence) {
+    var box = $("searchExplain");
+    if (!evidence || !evidence.plans || !evidence.plans.length) {
+      box.className = "search-explain";
+      box.textContent = "";
+      return;
+    }
+    var parts = [];
+    evidence.plans.forEach(function (plan) {
+      (plan.clauses || []).forEach(function (clause) {
+        var names = {
+          typed_exact: "точное типизированное",
+          year_exact: "точный год",
+          city_exact: "точный город",
+          text_token: "целые токены",
+          explicit_prefix: "явный префикс"
+        };
+        var label = names[clause.type] || clause.type;
+        parts.push(label + " [" + (clause.fields || []).join(", ") + "]");
+      });
+    });
+    box.textContent = "Как искал: " + parts.join(" + ");
+    box.className = "search-explain show";
+  }
+
+  function doSearch(append) {
+    if (state.busySearch || !state.searchReady) return;
+    var q = $("q").value.trim();
+    if (!q) return;
+    if (!append) state.lastQuery = q;
+    state.busySearch = true;
+    $("searchBtn").disabled = true;
+    var params = new URLSearchParams({
+      q: q,
+      mode: $("mode").value,
+      fields: $("fields").value.trim(),
+      limit: "25"
+    });
+    if (append && state.cursor) params.set("cursor", state.cursor);
+    api("/api/search?" + params.toString()).then(function (r) {
+      var b = r.body || {};
+      state.busySearch = false;
+      $("searchBtn").disabled = false;
+      if (b.complete) {
+        renderResults(b.results || [], append);
+        renderExplain(b.plan_evidence);
+        state.cursor = b.next_cursor || null;
+        $("moreBtn").style.display = state.cursor ? "inline-block" : "none";
+        $("searchMeta").textContent =
+          "найдено: " + (b.total == null ? "?" : b.total) +
+          " · показано: " + document.querySelectorAll("#results .result").length +
+          (b.generation_id ? " · поколение " + String(b.generation_id).slice(0, 12) : "");
+      } else {
+        $("moreBtn").style.display = "none";
+        renderExplain(null);
+        var msg = (b.error && (b.error.code + ": " + b.error.message)) || "ошибка поиска";
+        if (!append) {
+          $("results").innerHTML = '<div class="err-box">' + esc(msg) + "</div>";
+          $("searchMeta").textContent = "";
+        } else {
+          $("searchMeta").textContent = "не удалось загрузить следующую страницу: " + msg;
+        }
+      }
+    }).catch(function () {
+      state.busySearch = false;
+      $("searchBtn").disabled = false;
+      renderExplain(null);
+      if (!append) {
+        $("results").innerHTML = '<div class="err-box">сервер не отвечает</div>';
+      } else {
+        $("searchMeta").textContent = "не удалось загрузить следующую страницу: сервер не отвечает";
+      }
+    });
+  }
+
+  $("searchBtn").addEventListener("click", function () { state.cursor = null; doSearch(false); });
+  $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { state.cursor = null; doSearch(false); } });
+  $("moreBtn").addEventListener("click", function () { doSearch(true); });
+
+  $("settingsBtn").addEventListener("click", function () {
+    $("settingsBackdrop").className = "modal-backdrop show";
+    refreshLocation();
+  });
+  $("settingsClose").addEventListener("click", function () {
+    $("settingsBackdrop").className = "modal-backdrop";
+  });
+  $("settingsBackdrop").addEventListener("click", function (e) {
+    if (e.target === $("settingsBackdrop")) $("settingsBackdrop").className = "modal-backdrop";
+  });
+  $("locationValidate").addEventListener("click", validateLocation);
+  $("locationPick").addEventListener("click", pickLocation);
+  $("locationApply").addEventListener("click", applyLocation);
+  $("locationPath").addEventListener("input", function () {
+    state.locationPlan = null;
+    $("locationApply").disabled = true;
+  });
+
+  pollStartup();
+})();
+</script>
+</body>
+</html>

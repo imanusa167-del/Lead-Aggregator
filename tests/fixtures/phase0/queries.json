@@ -1,0 +1,77 @@
+[
+  {
+    "id": "exact-email",
+    "mode": "exact",
+    "query": "ivan@example.test",
+    "fields": ["email"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "exact-phone",
+    "mode": "exact",
+    "query": "+7 (900) 000-00-01",
+    "fields": ["phone"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "exact-leading-zero-id",
+    "mode": "exact",
+    "query": "00127",
+    "fields": ["external_id"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "token-name",
+    "mode": "token",
+    "query": "Тимур Васильевич",
+    "fields": ["name"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "auto-mixed-schema-query",
+    "mode": "auto",
+    "query": "Тимур Васильевич 1927 года Москва",
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "prefix-name",
+    "mode": "prefix",
+    "query": "Васил*",
+    "fields": ["name"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "unicode-cjk",
+    "mode": "token",
+    "query": "東京",
+    "fields": ["notes"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-contacts-001"]
+  },
+  {
+    "id": "duplicate-occurrences",
+    "mode": "exact",
+    "query": "duplicate@example.test",
+    "fields": ["email"],
+    "limit": 1,
+    "expected_occurrence_ids": ["occ-duplicate-a", "occ-duplicate-b"]
+  },
+  {
+    "id": "empty-query",
+    "mode": "auto",
+    "query": "   ",
+    "expected_error": "empty_query"
+  },
+  {
+    "id": "approximate-disabled",
+    "mode": "approximate",
+    "query": "timur",
+    "expected_error": "unsupported_mode"
+  }
+]

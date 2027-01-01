@@ -1,0 +1,28 @@
+{
+  "corpus_id": "lead-aggregator-phase0-micro",
+  "version": "1.0.0",
+  "contract_version": "phase0-contract-1",
+  "synthetic_only": true,
+  "license": "CC0-1.0",
+  "generator": {
+    "name": "hand-authored-semantic-fixture",
+    "seed": "phase0-micro-v1"
+  },
+  "artifacts": [
+    {
+      "path": "corpus.json",
+      "byte_length": 8289,
+      "sha256": "90307e83ea474449473fde66f71de8966fe53d3d9dc736f766b1ce1c13ee7249"
+    },
+    {
+      "path": "queries.json",
+      "byte_length": 1762,
+      "sha256": "a44dcb5a51b2f95cf6f84acecf2d78f556372b2a74aa7ebdfa720e0509348392"
+    },
+    {
+      "path": "README.md",
+      "byte_length": 486,
+      "sha256": "08c8f46891fe8a244646784337d20985aadbe66444253b405cde542190322ea3"
+    }
+  ]
+}
