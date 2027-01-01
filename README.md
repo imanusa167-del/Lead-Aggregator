@@ -31,7 +31,7 @@ CSV, TSV, XLSX, XLSM, XLS, JSON, JSONL, NDJSON, SQL, SQLite, ZIP, TAR, and GZIP.
 
 | Metric | Result |
 |---|---:|
-| Dataset records | 19,912 |
+| Dataset records | 957 270 |
 | Original size | 257 MB |
 | Optimized size | 61 MB |
 | Storage reduction | 76.3% |
